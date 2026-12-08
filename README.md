@@ -114,11 +114,13 @@ dsh plugin --profile desktop remove dsh-session-progress
 | `flowQuality` | `medium` | `refract` / `high` / `medium` / `low` / `off` | 表面那层的质感，见「流动的质感」 |
 | `rainbow` | `false` | 布尔 | 实验：色带换成会走的彩虹 |
 | `widget` | `true` | 布尔 | 随 DSH 启动桌面常驻小窗；找不到 exe 时静默跳过 |
-| `widgetPath` | `''` | 路径 | 小窗 exe 的显式路径；空则依次找 `DSP_WIDGET_EXE`、`~/.dsh/widgets/`、插件同级目录 |
+| `widgetPath` | `''` | 路径 | 小窗 exe 的显式路径；空则依次找 `DSP_WIDGET_EXE`、`~/.dsh/widgets/`、插件包内 `widget/`、开发目录 |
 
 ### 桌面常驻小窗
 
-`widget` 打开时，宿主会在启动后拉起 `DSHProgressWidget.exe`，把日志与配置文件路径、以及自己的 pid 交给它；DSH 退出，小窗跟着退出。小窗只读这两个文件，不额外开端口，也不碰采样逻辑：无会话时收成 36px 胶囊，最多显示 3 条会话（卡住 → 停滞 → 最近采样），点一下回到 DSH。exe 不在机器上就跳过，不影响插件本身。
+`widget` 打开时，宿主会在启动后拉起 `DSHProgressWidget.exe`，把日志与配置文件路径、以及自己的 pid 交给它；DSH 退出，小窗跟着退出。小窗只读这两个文件，不额外开端口，也不碰采样逻辑：没有会话在跑时收成一行「没有会话在跑 · HH:mm 更新」，展开态最多显示 3 条会话（卡住 → 停滞 → 最近采样），点一下回到 DSH。
+
+**从 0.28.0 起 npm 包自带小窗**（`widget/DSHProgressWidget.exe`，Windows 专用），装完插件就能用，不用再手动复制 exe。想自己换一版，把它放到 `~/.dsh/widgets/` 或设 `widgetPath` 即可覆盖包内那份；两者都没有时静默跳过，不影响插件本身。源码与构建脚本也在 `widget/`，见 [widget/README.md](widget/README.md)。
 
 **思考强度以模型目录为准。** 设置页的下拉、采样时传给 adapter 的值、启动时打印的 `offered: …`，都来自同一份 `listModels()`；`resolveModelInfo()` 跟它对不上时以目录为准（`deepseek-flash` 的目录里就有 `off`）。
 
@@ -271,7 +273,7 @@ WB 自己只报「跑到第几轮、跑了多久、拿了几次工具」，**没
 
 ```sh
 node scripts/snapshot.cjs pre-<你要干什么>   # 开工先拍快照，崩了一键回滚
-npm test                                     # 十套
+npm test                                     # 十四套
 npm run check
 ```
 

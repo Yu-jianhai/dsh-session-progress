@@ -47,7 +47,8 @@ turn/end ──► closeTurn('completed') ──► p=100 ──► 淡出 ─�
 | `lib/index.js` | 抓事件、调度采样、调 `llm.stream`、维护 `state`/`log`/`turns`、四个 HTTP 端点、持久化配置与日志 | 任何 DOM、任何 CSS |
 | `lib/client.js` | 注入三张样式表、把帧写成 CSS 变量、`SampleLogPanel`/`ProgressLogCard`/`SettingsCard`、`main`+`sidebar.panellist`+`plugins.bundle.config` 三个座位 | 任何模型调用、任何滚动/轮询之外的状态 |
 | `cordis.patch.yml` | 只写 config（间隔、首选模型等），**故意不写 provider/model 的兜底路线** | 大段注释以外的逻辑 |
-| `test/*.mjs` | 十套：`label` `look` `direction` `client-boot` `history` `host-smoke` `route-fallback` `panel-group` `perf-contract` `render` | 依赖真实 DSH |
+| `test/*.mjs` | 十四套：`label` `context` `wb` `stall` `look` `direction` `client-boot` `history` `host-smoke` `route-fallback` `panel-group` `perf-contract` `render` `widget-path` | 依赖真实 DSH |
+| `widget/` | Windows 桌面常驻小窗：C# 源码（`src/`）、`build.cmd`（系统 csc 编译）、`app.manifest`、编译好的 `DSHProgressWidget.exe`；只读 `~/.dsh/session-progress.log.json` 与配置文件 | 任何模型调用、任何写入日志的动作 |
 | `dev/*` | 探针页：`harness.html`（色带外观）、`styles.html`（六种样式）、`flow.html`（高光）、`water.html`（四档质感）、`panel.html`（日志面板）、`seam.html`（周期取像素） | 生成物不进包，`gen-*.mjs` 留下 |
 | `scripts/index.cjs` | 重算本文件的符号索引 | — |
 | `scripts/snapshot.cjs` / `restore.cjs` | 开工前拍快照、崩了一键回滚（`backups/`，不进 git） | — |
@@ -144,74 +145,75 @@ turn/end ──► closeTurn('completed') ──► p=100 ──► 淡出 ─�
 | `lib/index.js` | 441 | `slimEntry` | module | function |
 | `lib/index.js` | 451 | `writeFileAtomic` | module | function |
 | `lib/index.js` | 469 | `writeLogFile` | module | function |
-| `lib/index.js` | 478 | `resolveWidgetExe` | module | function |
-| `lib/index.js` | 498 | `resumeSeed` | module | function |
-| `lib/index.js` | 510 | `readJsonBody` | module | function |
-| `lib/index.js` | 540 | `effortIds` | module | function |
-| `lib/index.js` | 546 | `idOf` | module | function |
-| `lib/index.js` | 555 | `isLocalRequest` | module | function |
-| `lib/index.js` | 575 | `jsonResponse` | module | function |
-| `lib/index.js` | 592 | `toolLine` | module | function |
-| `lib/index.js` | 601 | `textOf` | module | function |
-| `lib/index.js` | 616 | `clip` | module | function |
-| `lib/index.js` | 625 | `topTools` | module | function |
-| `lib/index.js` | 642 | `isUserAsk` | module | const fn |
-| `lib/index.js` | 653 | `describeTurn` | module | function |
-| `lib/index.js` | 705 | `buildContext` | module | function |
-| `lib/index.js` | 744 | `parseProgress` | module | function |
-| `lib/index.js` | 784 | `closestEffort` | module | function |
-| `lib/index.js` | 804 | `normalizeUsage` | module | function |
-| `lib/index.js` | 806 | `count` | apply | const fn |
-| `lib/index.js` | 817 | `sumTokens` | module | function |
-| `lib/index.js` | 838 | `titleOf` | module | function |
-| `lib/index.js` | 875 | `labelOf` | module | function |
-| `lib/index.js` | 910 | `cheapRank` | module | function |
-| `lib/index.js` | 920 | `pickRoute` | module | function |
-| `lib/index.js` | 934 | `apply` | module | function |
-| `lib/index.js` | 943 | `touchBeat` | apply | const fn |
-| `lib/index.js` | 1046 | `frame` | apply | const fn |
-| `lib/index.js` | 1076 | `frameText` | apply | const fn |
-| `lib/index.js` | 1081 | `writeFrame` | apply | const fn |
-| `lib/index.js` | 1092 | `push` | apply | const fn |
-| `lib/index.js` | 1105 | `broadcast` | apply | const fn |
-| `lib/index.js` | 1137 | `bumpLog` | apply | const fn |
-| `lib/index.js` | 1142 | `prune` | apply | const fn |
-| `lib/index.js` | 1157 | `persist` | apply | const fn |
-| `lib/index.js` | 1166 | `record` | apply | const fn |
-| `lib/index.js` | 1179 | `closeTurn` | apply | const fn |
-| `lib/index.js` | 1205 | `markRunning` | apply | const fn |
-| `lib/index.js` | 1217 | `clearTimer` | apply | const fn |
-| `lib/index.js` | 1230 | `onTurnStart` | apply | const fn |
-| `lib/index.js` | 1265 | `onTurnEnd` | apply | const fn |
-| `lib/index.js` | 1282 | `scheduleFadeOut` | apply | const fn |
-| `lib/index.js` | 1308 | `interject` | apply | const fn |
-| `lib/index.js` | 1380 | `trackCount` | apply | const fn |
-| `lib/index.js` | 1391 | `trimToLimit` | apply | const fn |
-| `lib/index.js` | 1413 | `schedule` | apply | const fn |
-| `lib/index.js` | 1433 | `declaredEfforts` | apply | const fn |
-| `lib/index.js` | 1449 | `probeEffort` | apply | const fn |
-| `lib/index.js` | 1474 | `findSession` | apply | const fn |
-| `lib/index.js` | 1496 | `sample` | apply | const fn |
-| `lib/index.js` | 1525 | `sampleOnce` | apply | const fn |
-| `lib/index.js` | 1716 | `reapAbandonedTurns` | apply | const fn |
-| `lib/index.js` | 1729 | `tick` | apply | const fn |
-| `lib/index.js` | 1763 | `snapshotHandler` | apply | const fn |
-| `lib/index.js` | 1768 | `debugHandler` | apply | const fn |
-| `lib/index.js` | 1807 | `noteClient` | apply | const fn |
-| `lib/index.js` | 1816 | `logHandler` | apply | const fn |
-| `lib/index.js` | 1819 | `query` | factory | const fn |
-| `lib/index.js` | 1826 | `limit` | factory | const fn |
-| `lib/index.js` | 1889 | `eventsHandler` | apply | const fn |
-| `lib/index.js` | 1904 | `getLlm` | apply | const fn |
-| `lib/index.js` | 1907 | `rescheduleAll` | apply | const fn |
-| `lib/index.js` | 1920 | `applyConfig` | apply | const fn |
-| `lib/index.js` | 1948 | `describeModels` | apply | const fn |
-| `lib/index.js` | 2004 | `ensureRoute` | apply | const fn |
-| `lib/index.js` | 2023 | `configPayload` | apply | const fn |
-| `lib/index.js` | 2047 | `wbFace` | apply | const fn |
-| `lib/index.js` | 2062 | `wbSnapshot` | apply | function |
-| `lib/index.js` | 2097 | `wbHandler` | apply | const fn |
-| `lib/index.js` | 2106 | `configHandler` | apply | const fn |
+| `lib/index.js` | 481 | `widgetCandidates` | module | function |
+| `lib/index.js` | 492 | `resolveWidgetExe` | module | function |
+| `lib/index.js` | 505 | `resumeSeed` | module | function |
+| `lib/index.js` | 517 | `readJsonBody` | module | function |
+| `lib/index.js` | 547 | `effortIds` | module | function |
+| `lib/index.js` | 553 | `idOf` | module | function |
+| `lib/index.js` | 562 | `isLocalRequest` | module | function |
+| `lib/index.js` | 582 | `jsonResponse` | module | function |
+| `lib/index.js` | 599 | `toolLine` | module | function |
+| `lib/index.js` | 608 | `textOf` | module | function |
+| `lib/index.js` | 623 | `clip` | module | function |
+| `lib/index.js` | 632 | `topTools` | module | function |
+| `lib/index.js` | 649 | `isUserAsk` | module | const fn |
+| `lib/index.js` | 660 | `describeTurn` | module | function |
+| `lib/index.js` | 712 | `buildContext` | module | function |
+| `lib/index.js` | 751 | `parseProgress` | module | function |
+| `lib/index.js` | 791 | `closestEffort` | module | function |
+| `lib/index.js` | 811 | `normalizeUsage` | module | function |
+| `lib/index.js` | 813 | `count` | apply | const fn |
+| `lib/index.js` | 824 | `sumTokens` | module | function |
+| `lib/index.js` | 845 | `titleOf` | module | function |
+| `lib/index.js` | 882 | `labelOf` | module | function |
+| `lib/index.js` | 917 | `cheapRank` | module | function |
+| `lib/index.js` | 927 | `pickRoute` | module | function |
+| `lib/index.js` | 941 | `apply` | module | function |
+| `lib/index.js` | 950 | `touchBeat` | apply | const fn |
+| `lib/index.js` | 1053 | `frame` | apply | const fn |
+| `lib/index.js` | 1083 | `frameText` | apply | const fn |
+| `lib/index.js` | 1088 | `writeFrame` | apply | const fn |
+| `lib/index.js` | 1099 | `push` | apply | const fn |
+| `lib/index.js` | 1112 | `broadcast` | apply | const fn |
+| `lib/index.js` | 1144 | `bumpLog` | apply | const fn |
+| `lib/index.js` | 1149 | `prune` | apply | const fn |
+| `lib/index.js` | 1164 | `persist` | apply | const fn |
+| `lib/index.js` | 1173 | `record` | apply | const fn |
+| `lib/index.js` | 1186 | `closeTurn` | apply | const fn |
+| `lib/index.js` | 1212 | `markRunning` | apply | const fn |
+| `lib/index.js` | 1224 | `clearTimer` | apply | const fn |
+| `lib/index.js` | 1237 | `onTurnStart` | apply | const fn |
+| `lib/index.js` | 1272 | `onTurnEnd` | apply | const fn |
+| `lib/index.js` | 1289 | `scheduleFadeOut` | apply | const fn |
+| `lib/index.js` | 1315 | `interject` | apply | const fn |
+| `lib/index.js` | 1387 | `trackCount` | apply | const fn |
+| `lib/index.js` | 1398 | `trimToLimit` | apply | const fn |
+| `lib/index.js` | 1420 | `schedule` | apply | const fn |
+| `lib/index.js` | 1440 | `declaredEfforts` | apply | const fn |
+| `lib/index.js` | 1456 | `probeEffort` | apply | const fn |
+| `lib/index.js` | 1481 | `findSession` | apply | const fn |
+| `lib/index.js` | 1503 | `sample` | apply | const fn |
+| `lib/index.js` | 1532 | `sampleOnce` | apply | const fn |
+| `lib/index.js` | 1723 | `reapAbandonedTurns` | apply | const fn |
+| `lib/index.js` | 1736 | `tick` | apply | const fn |
+| `lib/index.js` | 1770 | `snapshotHandler` | apply | const fn |
+| `lib/index.js` | 1775 | `debugHandler` | apply | const fn |
+| `lib/index.js` | 1814 | `noteClient` | apply | const fn |
+| `lib/index.js` | 1823 | `logHandler` | apply | const fn |
+| `lib/index.js` | 1826 | `query` | factory | const fn |
+| `lib/index.js` | 1833 | `limit` | factory | const fn |
+| `lib/index.js` | 1896 | `eventsHandler` | apply | const fn |
+| `lib/index.js` | 1911 | `getLlm` | apply | const fn |
+| `lib/index.js` | 1914 | `rescheduleAll` | apply | const fn |
+| `lib/index.js` | 1927 | `applyConfig` | apply | const fn |
+| `lib/index.js` | 1955 | `describeModels` | apply | const fn |
+| `lib/index.js` | 2011 | `ensureRoute` | apply | const fn |
+| `lib/index.js` | 2030 | `configPayload` | apply | const fn |
+| `lib/index.js` | 2054 | `wbFace` | apply | const fn |
+| `lib/index.js` | 2069 | `wbSnapshot` | apply | function |
+| `lib/index.js` | 2104 | `wbHandler` | apply | const fn |
+| `lib/index.js` | 2113 | `configHandler` | apply | const fn |
 | `lib/client.js` | 34 | `openLogPanel` | factory | function |
 | `lib/client.js` | 125 | `styleCss` | factory | function |
 | `lib/client.js` | 159 | `normalizeHex` | factory | function |

@@ -6,7 +6,7 @@
 
 ```bash
 node scripts/snapshot.cjs pre-<你要干什么>    # 1. 先拍一张快照，崩了能一键回退
-npm test                                       # 2. 十条测试先全绿，再动手
+npm test                                       # 2. 全部测试先全绿，再动手
 grep -n "<函数名>" lib/index.js lib/client.js   # 3. 从 ARCHITECTURE.md 的符号索引跳到那一段
 node scripts/index.cjs && npm run check         # 4. 改完重建索引再验收
 ```
